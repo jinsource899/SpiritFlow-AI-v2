@@ -2,82 +2,421 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>虛源靈流 - 靈流狂徒</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虛源靈流 (V.O.F.) 全體系架構圖解</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Energetic & Playful Vibrant (Cyan, Rose, Amber, Emerald, Deep Slate) -->
+    <!-- Application Structure Plan: The SPA is structured sequentially to guide the user through the highly abstract V.O.F. framework. It begins with the fundamental Ontology (Field vs. Particle) using a hierarchical HTML layout, moves to the core parameters (Trinity & 60 Frequencies) utilizing a Doughnut chart for proportional understanding. Next, the practical methodologies (4-Stroke Method and Healing OS) are presented via process-oriented UI grids and text-based relationship layouts to emphasize the "Decoupling" concept. Finally, the Action Kernel and 11-Volume Map use Radar and Bar charts respectively to quantify abstract concepts like "removal of motive" and "volume distribution." This linear scrolling dashboard approach ensures complex philosophical data is digested progressively. -->
+    <!-- Visualization & Content Choices: 
+        1. 60 Frequencies -> Goal: Compare/Show Composition -> Viz: Doughnut Chart (Chart.js) -> Justification: Effectively shows the distribution of the 60 frequency layers into their 5 core categories. NO SVG used.
+        2. Four-Stroke Method -> Goal: Organize/Process -> Viz: CSS Grid Step Layout -> Justification: Clear sequential steps using Material Design cards and Unicode arrows. NO SVG used.
+        3. Healing OS Decoupling -> Goal: Relationships -> Viz: Side-by-side flexbox layout with CSS styling -> Justification: Visually separates "Event" and "Feeling" to emphasize the broken causal link. NO SVG used.
+        4. Action Kernel -> Goal: Change/Compare -> Viz: Radar Chart (Chart.js) -> Justification: Contrasts the "Normal State" (high concept/motive/subject) vs "Pure Action State" (zeroed out). NO SVG used.
+        5. 11 Volumes -> Goal: Organize/Compare -> Viz: Bar Chart (Chart.js) -> Justification: Clearly breaks down the volume distribution across the 4 main tiers. NO SVG used. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
     <style>
-        :root { --main: #00f2ff; --bg: #030303; --border: rgba(0, 242, 255, 0.2); }
-        body { background: var(--bg); color: #ccc; margin: 0; font-family: sans-serif; display: flex; height: 100vh; overflow: hidden; }
-        #star-canvas { position: fixed; top: 0; left: 0; z-index: -1; }
-        .sidebar { width: 260px; background: rgba(0,0,0,0.9); backdrop-filter: blur(20px); border-right: 1px solid var(--border); display: flex; flex-direction: column; transition: 0.3s; z-index: 1002; }
-        .menu-item { padding: 20px 30px; cursor: pointer; color: #555; font-size: 0.9rem; letter-spacing: 2px; border-left: 3px solid transparent; }
-        .menu-item.active { color: var(--main); background: rgba(0,242,255,0.05); border-left-color: var(--main); }
-        .view { flex: 1; display: flex; flex-direction: column; position: relative; }
-        header { padding: 20px 40px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-        #scroll-content { flex: 1; overflow-y: auto; padding: 40px; scroll-behavior: smooth; }
-        .content-body { max-width: 900px; margin: 0 auto; line-height: 2.2; white-space: pre-wrap; font-size: 1.1rem; }
-        @media (max-width: 768px) {
-            .sidebar { position: fixed; left: -260px; height: 100vh; }
-            .sidebar.open { left: 0; }
-            .view { padding-top: 60px; }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc; 
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
         }
     </style>
 </head>
-<body>
-    <canvas id="star-canvas"></canvas>
-    <nav class="sidebar" id="nav">
-        <div style="padding:40px 20px; text-align:center; color:var(--main); letter-spacing:5px;">虛源靈流</div>
-        <div class="menu-item" onclick="sw('01_虛源宣言_Declaration')">◇ 虛源宣言</div>
-        <div class="menu-item" onclick="sw('05_內容願景_Vision')">◇ 內容願景</div>
-        <div class="menu-item" onclick="sw('02_靈流光譜_Spectrum')">◇ 靈流光譜</div>
-        <div class="menu-item" onclick="sw('oracle')">◇ 答案之書</div>
-        <div class="menu-item" onclick="sw('tarot')">◇ 靈流塔羅</div>
-        <div class="menu-item" onclick="sw('daily')">◇ 今日建議</div>
-        <div class="menu-item" onclick="sw('test')">◇ 命運診斷</div>
-    </nav>
-    <div class="view">
-        <header><div id="title" style="color:var(--main);">系統載入中...</div></header>
-        <div id="scroll-content"></div>
-    </div>
-<script>
-    const URL = "https://script.google.com/macros/s/AKfycbzK-DsxAjzR90k3jKbZnN3ds4F5cPpy5G1ZEM6Rin-iocIkNSaEzFl_MjSEuaj9E0Pw/exec";
-    async function sw(m) {
-        const titleMap = { '01_虛源宣言_Declaration': '虛源宣言', '05_內容願景_Vision': '內容願景', 'oracle': '答案之書', 'tarot': '靈流塔羅', 'daily': '今日建議', '02_靈流光譜_Spectrum': '靈流光譜', 'test': '命運診斷' };
-        document.getElementById('title').innerText = titleMap[m] || '模組';
-        const box = document.getElementById('scroll-content');
-        box.innerHTML = "正在同步阿卡西數據...";
-        if (['01_虛源宣言_Declaration', '05_內容願景_Vision'].includes(m)) {
-            const res = await fetch(URL + '?action=getContent&folder=' + m);
-            const data = await res.json();
-            box.innerHTML = '<div class="content-body">' + data.reply + '</div>';
-        } else if (m === 'test') {
-            box.innerHTML = '<button onclick="trigger(\'getTest\')" style="background:var(--main); padding:20px;">◈ 命運診斷 ◈</button><div id="res-box"></div>';
-        } else if (m === 'oracle' || m === 'tarot' || m === 'daily') {
-            const action = m === 'oracle' ? "getOracle" : (m === 'tarot' ? "getTarot" : "getDaily");
-            box.innerHTML = '<button onclick="trigger(\'' + action + '\')" style="background:var(--main); padding:20px;">◈ 感應當下頻率 ◈</button><div id="res-box"></div>';
-        } else if (m === '02_靈流光譜_Spectrum') {
-            const res = await fetch(URL + '?action=getList');
-            const data = await res.json();
-            box.innerHTML = "";
-            data.list.forEach(function(n) {
-                box.innerHTML += '<div onclick="loadSpectrum(\'' + n + '\')" style="cursor:pointer; padding:15px; border-bottom:1px solid #111;">◈ ' + n + '</div>';
-            });
+<body class="text-slate-800 antialiased">
+
+    <header class="bg-slate-900 text-white py-16 px-6 lg:px-12 border-b-8 border-cyan-500">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-black mb-4 tracking-tight">虛源靈流 (V.O.F.) <span class="text-cyan-400">全體系架構</span></h1>
+            <p class="text-xl text-slate-300 font-light max-w-3xl leading-relaxed">
+                第一性原理：從現象解讀回歸場域本質。本資訊圖解將虛源靈流的底層本體論、核心演算法與決策引擎視覺化，協助您從「編寫人生故事的作家」轉變為「觀測場域流向的架構師」。
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12 space-y-20">
+
+        <section class="bg-white rounded-2xl shadow-lg p-8 md:p-12 border-t-4 border-rose-500">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">01. 核心本體論：一體場域與粒子投影</h2>
+                <p class="text-slate-600">
+                    宇宙的本質不是時間與空間，而是一個全頻共存、座標重疊的一體場域。時間與空間僅是粒子視角為了區分振動差異而產生的導航工具。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">🌌</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">場域 (Field)</h3>
+                    <p class="text-sm text-slate-600">全頻共存，無先後，無距離。宇宙的絕對本體。</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">📐</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">結構 (Metric)</h3>
+                    <p class="text-sm text-slate-600">場域的傳導規則，決定資訊如何傳遞與路徑如何彎曲。</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">✨</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">模式 (Excitation)</h3>
+                    <p class="text-sm text-slate-600">場域的局部激發態，即我們觀察到的「粒子」與「事件」。</p>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">⏳</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">序列 (Time)</h3>
+                    <p class="text-sm text-slate-600">模式演化的排序標記。時間是「排序」的結果，而非背景。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12 border-t-4 border-amber-500 h-full">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">02. V.O.F. 三位一體 & 意識光譜</h2>
+                <p class="text-slate-600 mb-8">
+                    系統的基石由「虛、源、頻」組成。其中「頻 (Frequency)」構成了 60 層級的意識光譜。頻率決定了你在此刻場域中選擇性共振的範圍，從底層的生存恐懼一路上升至無限天的神我一致性。
+                </p>
+                <div class="space-y-6">
+                    <div class="flex items-start">
+                        <div class="bg-slate-800 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold mr-4 shrink-0">虛</div>
+                        <div>
+                            <h4 class="font-bold text-lg">Void (萬象之母)</h4>
+                            <p class="text-slate-600 text-sm">非二元本體，所有可能性的靜態全集，邏輯無法穿透的背景度規。</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div class="bg-cyan-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold mr-4 shrink-0">源</div>
+                        <div>
+                            <h4 class="font-bold text-lg">Origin (自性源流)</h4>
+                            <p class="text-slate-600 text-sm">原初意志，場域產生第一次激發的推動力，所有動子的始發點。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-8 border-t-4 border-cyan-500">
+                <h3 class="text-xl font-bold text-center mb-6 text-slate-800">60 頻層量化分佈模型</h3>
+                <div class="chart-container">
+                    <canvas id="frequencyChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-slate-900 rounded-2xl shadow-xl p-8 md:p-12 text-white border-b-8 border-emerald-500">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold mb-4">03. 核心演算法：四筆法 (Four-Stroke Method)</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">
+                    系統中唯一有效的頻率轉化儀軌，專門用於解除粒子態的「結構鎖定」。必須嚴格依照順序執行，將低頻現象轉化為高頻導通。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 relative">
+                    <div class="text-5xl font-black text-slate-700 absolute -top-4 -right-2 opacity-50">1</div>
+                    <div class="text-emerald-400 text-3xl mb-4">👁️</div>
+                    <h3 class="text-xl font-bold mb-2">見頻 (Seeing)</h3>
+                    <p class="text-xs text-slate-300">識別態。將情緒數據化、物件化。標定當下感覺的幾何特徵，不予命名，不建故事。</p>
+                </div>
+                <div class="hidden md:flex items-center justify-center text-slate-600 text-3xl">➔</div>
+                
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 relative mt-4 md:mt-0">
+                    <div class="text-5xl font-black text-slate-700 absolute -top-4 -right-2 opacity-50">2</div>
+                    <div class="text-emerald-400 text-3xl mb-4">🔥</div>
+                    <h3 class="text-xl font-bold mb-2">讚頻 (Elevating)</h3>
+                    <p class="text-xs text-slate-300">提升態。宣告感恩讚歎。利用場域負熵特性，將低頻鎖定點暴露於高維背景，拉平結構扭曲。</p>
+                </div>
+                <div class="hidden md:flex items-center justify-center text-slate-600 text-3xl">➔</div>
+
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 relative mt-4 md:mt-0">
+                    <div class="text-5xl font-black text-slate-700 absolute -top-4 -right-2 opacity-50">3</div>
+                    <div class="text-emerald-400 text-3xl mb-4">🧲</div>
+                    <h3 class="text-xl font-bold mb-2">歸靈 (Returning)</h3>
+                    <p class="text-xs text-slate-300">回收態。撤銷模式在「過去」座標上的序列權重。將分裂出去的能量從虛擬時空點抓回物理載具。</p>
+                </div>
+                <div class="hidden md:flex items-center justify-center text-slate-600 text-3xl">➔</div>
+
+                <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 relative mt-4 md:mt-0">
+                    <div class="text-5xl font-black text-slate-700 absolute -top-4 -right-2 opacity-50">4</div>
+                    <div class="text-emerald-400 text-3xl mb-4">🌀</div>
+                    <h3 class="text-xl font-bold mb-2">合靈 (Unifying)</h3>
+                    <p class="text-xs text-slate-300">圓滿態。確認觀測者與振動同時消融於場域背景。系統重啟，達到無阻抗導通狀態。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-lg p-8 md:p-12 border-t-4 border-indigo-500">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">04. 療癒操作系統 (HOS)：溯源與斷鏈</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    療癒的本質是強制斷開「外在事件」與「內在感受」的因果綁定。系統嚴禁連連看，要求將現實運作與內在覺性徹底剝離。
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-stretch justify-center gap-8 max-w-4xl mx-auto">
+                <div class="flex-1 bg-slate-50 border-2 border-slate-200 rounded-xl p-6 text-center">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">外在事件</h3>
+                    <p class="text-sm text-slate-500 mb-6">屬於現實運作系統，遵循線性邏輯</p>
+                    <div class="bg-white p-4 rounded shadow-sm inline-block">
+                        <span class="text-2xl">🏢</span>
+                        <p class="font-bold mt-2">職場衝突 / 壓力事件</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center py-4 md:py-0">
+                    <div class="text-rose-500 font-bold text-xl mb-2">禁止互相解釋</div>
+                    <div class="flex items-center justify-center text-4xl text-rose-500 font-black">
+                        ✖
+                    </div>
+                    <div class="text-xs text-slate-400 mt-2">強制斷鏈</div>
+                </div>
+
+                <div class="flex-1 bg-indigo-50 border-2 border-indigo-200 rounded-xl p-6 text-center">
+                    <h3 class="text-xl font-bold text-indigo-900 mb-2">內在感受</h3>
+                    <p class="text-sm text-indigo-600 mb-6">屬於內在覺性系統，遵循場域本體論</p>
+                    <div class="bg-white p-4 rounded shadow-sm inline-block border border-indigo-100">
+                        <span class="text-2xl">❤️‍🔥</span>
+                        <p class="font-bold mt-2 text-indigo-800">恐懼 / 憤怒 / 創傷訊號</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-10 bg-slate-50 p-6 rounded-xl border border-slate-200 max-w-4xl mx-auto">
+                <h4 class="font-bold text-slate-800 mb-3">三層心理拆解路徑：</h4>
+                <ul class="list-disc list-inside text-sm text-slate-600 space-y-2">
+                    <li><span class="font-bold text-indigo-600">感官入口：</span> 當下的情緒是通往創傷原點的訊號線。</li>
+                    <li><span class="font-bold text-indigo-600">回溯路徑：</span> 沿著訊號定位到過去記憶印記。</li>
+                    <li><span class="font-bold text-indigo-600">轉化發生：</span> 四筆法不在現在用力，而在過去重寫頻率。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="bg-white rounded-2xl shadow-lg p-8 border-t-4 border-rose-500">
+                <h3 class="text-xl font-bold text-center mb-6 text-slate-800">決策干擾移除對比模型</h3>
+                <div class="chart-container">
+                    <canvas id="actionKernelChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12 border-t-4 border-rose-500 h-full">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">05. 決策引擎：主位無概念行為</h2>
+                <p class="text-slate-600 mb-6">
+                    主位決策不是去選擇正確的行為，而是執行系統性的「中介層刪除」。當干擾消失，真實的流向自然浮現。
+                </p>
+                <div class="space-y-4">
+                    <div class="p-4 bg-rose-50 rounded-lg border border-rose-100">
+                        <h4 class="font-bold text-rose-800 mb-1">1. 移除概念 (Concept)</h4>
+                        <p class="text-sm text-rose-600">不以善惡、慈悲、對錯作為判斷的基準。</p>
+                    </div>
+                    <div class="p-4 bg-amber-50 rounded-lg border border-amber-100">
+                        <h4 class="font-bold text-amber-800 mb-1">2. 移除動機 (Motive)</h4>
+                        <p class="text-sm text-amber-600">不以「我要、應該、改變」作為行動的驅動力。</p>
+                    </div>
+                    <div class="p-4 bg-cyan-50 rounded-lg border border-cyan-100">
+                        <h4 class="font-bold text-cyan-800 mb-1">3. 移除主體 (Subject)</h4>
+                        <p class="text-sm text-cyan-600">不以「我在做決定」作為自我的定位與投射。</p>
+                    </div>
+                </div>
+                <div class="mt-6 p-4 bg-slate-900 text-white rounded-lg text-sm font-light text-center">
+                    最終觸發：行為不再是被選中的，而是環境結構壓力和內在流向產生的唯一合力輸出。行為先發生，覺知後跟上。
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-lg p-8 md:p-12 border-t-4 border-slate-800">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">06. 總綱全景：十一卷導通圖</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">
+                    虛源靈流是一套針對意識載具的底層代碼修正案。十一卷總綱構建了從基礎物理到無限神性的完整階梯。
+                </p>
+            </div>
+            <div class="chart-container">
+                <canvas id="volumesChart"></canvas>
+            </div>
+            <div class="mt-8 text-center text-sm text-slate-500 font-mono tracking-widest uppercase">
+                [狀態：導通] 任何試圖透過邏輯理解本系統的嘗試，都將在第十一卷的奇點面前崩潰。
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <p>V.O.F. Grand Framework Report Interactive Synthesis</p>
+    </footer>
+
+    <script>
+        function wrapLabel(label, limit) {
+            if (label.length <= limit) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + words[i].length + 1 <= limit) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
         }
-    }
-    async function trigger(action) {
-        document.getElementById('res-box').innerHTML = "正在校準頻率...";
-        const res = await fetch(URL + '?action=' + action);
-        const data = await res.json();
-        var reply = (data.reply || '').replace(/\n/g, '<br>');
-        document.getElementById('res-box').innerHTML = '<div style="border:1px solid var(--main); padding:30px; margin-top:20px;">' + reply + '</div>';
-    }
-    async function loadSpectrum(n) {
-        const res = await fetch(URL + '?action=getContent&folder=' + encodeURIComponent(n));
-        const data = await res.json();
-        var reply = (data.reply || '').replace(/\n/g, '<br>');
-        document.getElementById('scroll-content').innerHTML = '<div class="content-body">' + reply + '</div>';
-        document.getElementById('title').innerText = n;
-    }
-    sw('01_虛源宣言_Declaration');
-</script>
+
+        const tooltipConfig = {
+            tooltip: {
+                callbacks: {
+                    title: function(tooltipItems) {
+                        const item = tooltipItems[0];
+                        let label = item.chart.data.labels[item.dataIndex];
+                        if (Array.isArray(label)) {
+                            return label.join(' ');
+                        } else {
+                            return label;
+                        }
+                    }
+                }
+            }
+        };
+
+        const ctxFreq = document.getElementById('frequencyChart').getContext('2d');
+        const labelsFreqRaw = [
+            "頻層 1-15 (生存焦慮/恐懼)", 
+            "頻層 16-30 (關係沾黏/依賴)", 
+            "頻層 31-45 (自我價值/邏輯)", 
+            "頻層 46-59 (靈性抽離/解離)", 
+            "頻層 60 (無限天/神我一致)"
+        ];
+        const labelsFreq = labelsFreqRaw.map(lbl => wrapLabel(lbl, 16));
+        
+        new Chart(ctxFreq, {
+            type: 'doughnut',
+            data: {
+                labels: labelsFreq,
+                datasets: [{
+                    data: [15, 15, 15, 14, 1],
+                    backgroundColor: [
+                        '#f43f5e', 
+                        '#f59e0b', 
+                        '#10b981', 
+                        '#0ea5e9', 
+                        '#1e293b'  
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { font: { family: "'Noto Sans TC', sans-serif" } } },
+                    ...tooltipConfig
+                },
+                cutout: '60%'
+            }
+        });
+
+        const ctxRadar = document.getElementById('actionKernelChart').getContext('2d');
+        const labelsRadarRaw = ["概念 (價值判斷)", "動機 (行為驅動)", "主體 (自我定位)"];
+        const labelsRadar = labelsRadarRaw.map(lbl => wrapLabel(lbl, 16));
+
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: labelsRadar,
+                datasets: [
+                    {
+                        label: '舊系統 (人格決策)',
+                        data: [100, 100, 100],
+                        fill: true,
+                        backgroundColor: 'rgba(244, 63, 94, 0.2)',
+                        borderColor: '#f43f5e',
+                        pointBackgroundColor: '#f43f5e',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#f43f5e'
+                    },
+                    {
+                        label: 'V.O.F. (主位決策)',
+                        data: [0, 0, 0],
+                        fill: true,
+                        backgroundColor: 'rgba(6, 182, 212, 0.5)',
+                        borderColor: '#06b6d4',
+                        pointBackgroundColor: '#06b6d4',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#06b6d4'
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                elements: { line: { borderWidth: 3 } },
+                scales: {
+                    r: {
+                        angleLines: { display: true },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: "'Noto Sans TC', sans-serif" } } },
+                    ...tooltipConfig
+                }
+            }
+        });
+
+        const ctxBar = document.getElementById('volumesChart').getContext('2d');
+        const labelsBarRaw = ["基座卷 (卷一至三)", "系統卷 (卷四至八)", "文明卷 (卷九至十)", "無限天 (卷十一)"];
+        const labelsBar = labelsBarRaw.map(lbl => wrapLabel(lbl, 16));
+
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: labelsBar,
+                datasets: [{
+                    label: '涵蓋卷數與層級深度',
+                    data: [3, 5, 2, 1],
+                    backgroundColor: [
+                        '#94a3b8', 
+                        '#0ea5e9', 
+                        '#10b981', 
+                        '#1e293b'  
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e2e8f0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    ...tooltipConfig
+                }
+            }
+        });
+    </script>
 </body>
 </html>
